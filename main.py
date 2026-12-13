@@ -1,40 +1,44 @@
 #!/usr/bin/env python3
-"""One line to your boss you'd never send (at most 200 characters).
+"""Entry for the one-line-to-your-boss bounty (200 char cap).
 
-Drafts that lost: the meeting that needed an audience for the
-email; final_v7_REAL renamed to final_v8; the 6pm Friday "quick
-question". The all-hands line won because it names the exact
-moment everyone recognises -- your own idea coming back with
-their name on it -- and the quoted phrase does the damage
-without raising its voice.
+The humour is recognition, not invention: an idea returns to
+its author wearing somebody else's name tag, presented to the
+whole company as long-standing wisdom. The sentence stays
+polite on the surface and lets the quotation do the damage.
 """
 
-LINE = (
-    "Loved hearing my idea in the all-hands, especially the part "
-    "where you introduced it with 'as I always say.'"
-)
+# Split at the natural breath so the quoted phrase can be
+# reworded later without disturbing the opening compliment.
+OPENING = "Loved hearing my idea in the all-hands, especially the part "
+CLOSING = "where you introduced it with 'as I always say.'"
 
 
-MAX_CHARS = 200  # the brief's hard cap for the line
+def compose() -> str:
+    """Build the complete line from its two halves."""
+    return OPENING + CLOSING
 
 
-def check_line(text: str) -> str:
-    """Guard the bounty constraints: one line, at most 200 chars.
+CHARACTER_BUDGET = 200
 
-    Fail loudly here rather than let a future edit ship a second
-    line or an over-length line to the grader.
+
+def enforce_brief(candidate: str) -> str:
+    """Check the line against every constraint in the brief.
+
+    It must contain real text, carry no outer padding, stay on
+    one line, and fit inside the character budget; any breach
+    raises before a single character reaches stdout.
     """
-    if not text or text != text.strip():
-        raise ValueError("line must be non-empty, no outer whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("line must be exactly one line")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"line is {len(text)} chars, cap is {MAX_CHARS}")
-    return text
+    if candidate.strip() != candidate or not candidate:
+        raise ValueError("output needs real text and no outer padding")
+    if any(mark in candidate for mark in ("\n", "\r")):
+        raise ValueError("output must stay on a single line")
+    if len(candidate) > CHARACTER_BUDGET:
+        raise ValueError("output exceeds the character budget")
+    return candidate
 
 
 def main() -> None:
-    print(check_line(LINE))
+    print(enforce_brief(compose()))
 
 
 if __name__ == "__main__":
